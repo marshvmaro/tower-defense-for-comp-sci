@@ -1,0 +1,10 @@
+# Autograder points for CS 3.3.0 My Game.
+# Format:  points | name shown to students | selector
+# Selectors:  TestClass            -> every test in that class must pass
+#             A & B                -> both must pass
+#             package:game>=3      -> at least 3 tests in package game, all passing
+# The workflow (.github/workflows/classroom.yml) uses these items. Keep the two in sync.
+# Total: 100 points. (The rest of the project grade comes from the rubric.)
+ 20 | Game design document is filled in (GAME-DESIGN.md) | DesignDocTest
+ 40 | Your game runs: own title, 10 s of play, no crash, things move | EngineTest & MyGameRunsTest
+ 40 | Your own tests: at least 3 passing tests in src/test/java/game | package:game>=3

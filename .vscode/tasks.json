@@ -1,0 +1,20 @@
+{
+  // Installs Microsoft's Extension Pack for Java automatically the first time you open
+  // this folder (and does nothing if it is already installed).
+  //
+  // It runs when VS Code asks "Do you trust the authors of the files in this folder?"
+  // and you click "Yes, I trust the authors". If it doesn't run, install it by hand:
+  // Extensions view (Ctrl+Shift+X) -> search "Extension Pack for Java" -> Install.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install Extension Pack for Java",
+      "type": "shell",
+      "command": "code",
+      "args": ["--install-extension", "vscjava.vscode-java-pack"],
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": { "reveal": "silent", "panel": "dedicated", "showReuseMessage": false, "close": true },
+      "problemMatcher": []
+    }
+  ]
+}
