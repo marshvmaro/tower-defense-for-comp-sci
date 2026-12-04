@@ -2,9 +2,9 @@
     "towers": {
         "archer": {
             "name": "archer-tower.png",
-            "damage" : 1,
             "cost": 250,
-            "range": 50
-        } 
+            "range": 10,
+            "damage": 1
+        }
     }
 }

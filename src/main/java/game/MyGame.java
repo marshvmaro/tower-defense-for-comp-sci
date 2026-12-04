@@ -60,9 +60,7 @@ public class MyGame extends Game {
         TowerRegistry registry = TowerLoader.load();
 
         TowerData archer = registry.getTowers().get("archer");
-
         System.out.println(archer.getDamage());
-        System.out.println(archer.getImage());
     }
 
     /**
