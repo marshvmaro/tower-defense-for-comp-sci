@@ -1,24 +1,30 @@
 package game;
 
-import com.google.gson.Gson;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 
+import com.google.gson.Gson;
+
 public class TowerLoader {
 
     public static TowerRegistry load() {
-        InputStream stream = TowerLoader.class
-            .getResourceAsStream("/assets/towers.json");
+    InputStream stream = TowerLoader.class
+        .getResourceAsStream("/assets/towers.json");
 
-        if (stream == null) {
-            throw new RuntimeException("Could not find towers.json");
-        }
-
-        Reader reader = new InputStreamReader(stream);
-
-        Gson gson = new Gson();
-
-        return gson.fromJson(reader, TowerRegistry.class);
+    if (stream == null) {
+        throw new RuntimeException("Could not find towers.json");
     }
+
+    Reader reader = new InputStreamReader(stream);
+
+    Gson gson = new Gson();
+
+    TowerRegistry registry = gson.fromJson(reader, TowerRegistry.class);
+
+    System.out.println("Registry: " + registry);
+    System.out.println("Towers: " + registry.getTowers());
+
+    return registry;
+}
 }

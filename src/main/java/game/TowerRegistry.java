@@ -7,14 +7,16 @@ import javafx.scene.image.Image;
 
 public class TowerRegistry {
     private Map<String, TowerData> towers;
-
-    private Map<String, Image> images = new HashMap<>();
+    
+    private transient Map<String, Image> images = new HashMap<>();
 
     public Map<String, TowerData> getTowers() {
         return towers;
     }
 
     public Image getImage(String towerId) {
+
+    System.out.println("getImage called: " + towerId);
         if (images.containsKey(towerId)) {
             return images.get(towerId);
         }
@@ -28,10 +30,15 @@ public class TowerRegistry {
         }
 
         String path = "/assets/towers/" + data.getImage();
+        System.out.println("Image path: " + path);
+        System.out.println("Resource: " + getClass().getResource(path));
 
-        Image image = new Image(
-            getClass().getResourceAsStream(path)
-        );
+        var stream = getClass().getResourceAsStream(path);
+
+        System.out.println("Path: " + path);
+        System.out.println("Stream: " + stream);
+
+        Image image = new Image(stream);
 
         images.put(towerId, image);
 

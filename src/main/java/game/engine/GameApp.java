@@ -2,12 +2,18 @@ package game.engine;
 
 import java.util.function.Supplier;
 
+import game.MyGame;
+import game.TowerLoader;
+import game.TowerRegistry;
+import game.TowerShop;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
 /**
@@ -21,6 +27,10 @@ import javafx.stage.Stage;
 public class GameApp extends Application {
 
     private static Supplier<Game> gameMaker;
+
+    Image archerImage = new Image(
+        getClass().getResourceAsStream("/assets/towers/archer.png")
+    );
 
     /** Opens the window and runs the game that the Supplier makes (for example MyGame::new). */
     public static void run(Supplier<Game> maker, String[] args) {
@@ -36,7 +46,15 @@ public class GameApp extends Application {
 
         Canvas canvas = new Canvas(Game.WIDTH, Game.HEIGHT);
         GraphicsContext gc = canvas.getGraphicsContext2D();
-        Scene scene = new Scene(new Group(canvas), Game.WIDTH, Game.HEIGHT);
+        TowerRegistry registry = TowerLoader.load();
+
+        TowerShop towerShop = new TowerShop();
+        HBox shop = towerShop.createShop((MyGame) game, registry);
+        shop.setVisible(engine.getState() == GameState.PLAYING);
+
+        Group root = new Group(canvas, shop);
+
+        Scene scene = new Scene(root, Game.WIDTH, Game.HEIGHT);
 
         scene.setOnKeyPressed(e -> input.press(e.getCode()));
         scene.setOnKeyReleased(e -> input.release(e.getCode()));
@@ -65,6 +83,7 @@ public class GameApp extends Application {
                 double seconds = lastTime == 0 ? 0 : (now - lastTime) / 1_000_000_000.0;
                 lastTime = now;
                 engine.tick(seconds);
+                shop.setVisible(engine.getState() == GameState.PLAYING || engine.getState() == GameState.PAUSED);
                 engine.render(gc);
             }
         }.start();

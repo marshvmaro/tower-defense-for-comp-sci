@@ -17,6 +17,7 @@ public class GameEngine {
     private final Game game;
     private final Input input = new Input();
     private GameState state = GameState.TITLE;
+    public static boolean gameStarted = false;
 
     public GameEngine(Game game) {
         this.game = game;

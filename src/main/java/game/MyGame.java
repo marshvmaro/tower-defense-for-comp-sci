@@ -1,5 +1,8 @@
 package game;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import game.engine.Game;
 import game.engine.Input;
 import javafx.scene.canvas.GraphicsContext;
@@ -31,8 +34,13 @@ public class MyGame extends Game {
     int round;
     double mouseX;
     double mouseY;
-    boolean towerSelected = false;
+    String towerPicked;
 
+    private List<Tower> placedTowers = new ArrayList<>();
+
+    public void selectTower(String tower) {
+        towerPicked = tower;
+    }
 
     /** TODO: give your game its own name. */
     @Override
@@ -48,6 +56,7 @@ public class MyGame extends Game {
         };
     }
 
+    private TowerRegistry registry;
     /** Sets up a NEW game. Called every time the player starts or restarts. */
     @Override
     public void reset() {
@@ -57,10 +66,13 @@ public class MyGame extends Game {
         enemySpeed = 1;
         round = 0;
         TowerHandler.towerPositions.clear();
-        TowerRegistry registry = TowerLoader.load();
-
-        TowerData archer = registry.getTowers().get("archer");
-        System.out.println(archer.getDamage());
+        placedTowers.clear();
+        registry = TowerLoader.load();
+        System.out.println("Registry loaded!");
+        System.out.println("JSON loaded");
+        registry.getImage("archer");
+        registry.getImage("cannon");
+        System.out.println("Images loaded");
     }
 
     /**
@@ -72,11 +84,15 @@ public class MyGame extends Game {
      */
     @Override
     public void update(double seconds, Input input) {
-        if (input.isMouseDown() && towerSelected) {
+        if (towerPicked != null && !towerPicked.isEmpty()) {
             mouseX = input.getMouseX();
             mouseY = input.getMouseY();
+
+            if (input.wasClicked()) {
+                placedTowers.add(new Tower(towerPicked, mouseX, mouseY));
+                towerPicked = "";
+            }
         }
-        TowerHandler.clearTowers();
     }
 
     /** Draws everything, back to front. */
@@ -84,7 +100,27 @@ public class MyGame extends Game {
     public void render(GraphicsContext gc) {
         gc.setFill(BACKGROUND);
         gc.fillRect(0, 0, WIDTH, HEIGHT);
-        // TODO: draw your objects, then the score on top.
+
+        for (Tower tower : placedTowers) {
+            gc.drawImage(
+                registry.getImage(tower.getType()),
+                tower.getX(),
+                tower.getY(),
+                48,
+                48
+            );
+        }
+
+        if (towerPicked != null && !towerPicked.isEmpty()) {
+            gc.drawImage(
+                registry.getImage(towerPicked),
+                mouseX,
+                mouseY,
+                48,
+                48
+            );
+        }
+
         drawCenteredText(gc, "Tower Defense Game", 270, 32, TEXT);
     }
 }

@@ -1,10 +1,18 @@
 {
     "towers": {
         "archer": {
-            "name": "archer-tower.png",
+            "image": "archer.png",
+            "damage": 1,
+            "range": 150,
             "cost": 250,
-            "range": 10,
-            "damage": 1
+            "level_req": 1
+        },
+        "cannon": {
+            "image": "archer.png",
+            "damage": 1,
+            "range": 150,
+            "cost": 250,
+            "level_req": 5
         }
     }
 }
