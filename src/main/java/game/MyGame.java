@@ -35,6 +35,7 @@ public class MyGame extends Game {
     double mouseX;
     double mouseY;
     String towerPicked;
+    public static boolean mapPicked = false;
 
     private List<Tower> placedTowers = new ArrayList<>();
 
