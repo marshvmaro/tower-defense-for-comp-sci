@@ -1,0 +1,16 @@
+{
+  // Show the "install recommended extensions" pop-up (see extensions.json).
+  "extensions.ignoreRecommendations": false,
+  // Reload the project automatically when pom.xml changes (no "Yes/No" pop-up).
+  "java.configuration.updateBuildConfiguration": "automatic",
+  // Show the Run | Debug links above every main method.
+  "java.debug.settings.enableRunDebugCodeLens": true,
+  // Program output (println) goes to the terminal at the bottom of VS Code.
+  "java.debug.settings.console": "integratedTerminal",
+  // While debugging, saving a small change to a method applies it right away (no restart).
+  "java.debug.settings.hotCodeReplace": "auto",
+  // While stopped at a breakpoint, show variable values right next to the code.
+  "debug.inlineValues": "on",
+  // Switch to the Run and Debug view only when a breakpoint is hit.
+  "debug.openDebug": "openOnDebugBreak"
+}

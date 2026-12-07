@@ -1,0 +1,12 @@
+{
+  // Extensions this project needs. When you open the folder, VS Code shows a pop-up:
+  // "Do you want to install the recommended extensions?" -> click Install.
+  // (You can also open the Extensions view, Ctrl+Shift+X, and look under "Recommended".)
+  //
+  // vscjava.vscode-java-pack = Microsoft's "Extension Pack for Java". It includes:
+  //   Language Support for Java (Red Hat), Debugger for Java, Test Runner for Java,
+  //   Maven for Java, Project Manager for Java, and IntelliCode.
+  "recommendations": [
+    "vscjava.vscode-java-pack"
+  ]
+}

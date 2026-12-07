@@ -1,0 +1,81 @@
+# Autograder for CS++ Classroom (grader steps, then the reporter).
+# Assignment: CS 3.3.0 My Game
+# Follows the CS++ GitHub template-repo guide (Option 2 - paste your own YAML).
+#
+# How it works:
+#   1) "Build and run all tests" runs mvn test ONCE. The JavaFX checks play the game
+#      "headless" with Monocle (set up in pom.xml), so no screen is needed on GitHub.
+#      This also runs the student's own tests (src/test/java/game).
+#   2) Each graded step asks .github/autograde/CheckTest.java whether ITS test class passed
+#      and earns max-score points only if every test in that item passed (partial credit per item).
+#   3) The reporter adds up the points. CS++ reads the total and records points / 100.
+#
+# Rules: every step id must match an env var <ID>_RESULTS on the reporter AND appear in
+# runners; timeout is in MINUTES; points add up to 100. The item list also lives in
+# .github/autograde/points.txt - keep the two in sync.
+name: Autograding Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    # Skip the commit CS++'s GitHub App makes when it creates the repo.
+    if: ${{ !endsWith(github.actor, '[bot]') }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and run all tests
+        timeout-minutes: 10
+        run: mvn -B test -Dmaven.test.failure.ignore=true || echo "::error::The build failed - your code probably does not compile. Every graded item below will score 0."
+
+      - name: 'Game design document is filled in (GAME-DESIGN.md) (20 pts)'
+        id: design
+        uses: cs-plus-plus/autograding-command-grader@v1
+        with:
+          test-name: 'Game design document is filled in (GAME-DESIGN.md)'
+          command: 'java .github/autograde/CheckTest.java "DesignDocTest"'
+          timeout: 2
+          max-score: 20
+
+      - name: 'Your game runs: own title, 10 s of play, no crash, things move (40 pts)'
+        id: runs
+        uses: cs-plus-plus/autograding-command-grader@v1
+        with:
+          test-name: 'Your game runs: own title, 10 s of play, no crash, things move'
+          command: 'java .github/autograde/CheckTest.java "EngineTest & MyGameRunsTest"'
+          timeout: 2
+          max-score: 40
+
+      - name: 'Your own tests: at least 3 passing tests in src/test/java/game (40 pts)'
+        id: tests
+        uses: cs-plus-plus/autograding-command-grader@v1
+        with:
+          test-name: 'Your own tests: at least 3 passing tests in src/test/java/game'
+          command: 'java .github/autograde/CheckTest.java "package:game>=3"'
+          timeout: 2
+          max-score: 40
+
+      - name: Autograding Reporter
+        uses: cs-plus-plus/autograding-grading-reporter@v1
+        env:
+          DESIGN_RESULTS: "${{ steps.design.outputs.result }}"
+          RUNS_RESULTS: "${{ steps.runs.outputs.result }}"
+          TESTS_RESULTS: "${{ steps.tests.outputs.result }}"
+        with:
+          runners: design,runs,tests

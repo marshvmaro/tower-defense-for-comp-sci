@@ -1,0 +1,26 @@
+{
+  // GitHub Codespaces / Dev Containers setup for this project.
+  // When a codespace is created, it gets Java 17, Maven, and Microsoft's
+  // Extension Pack for Java automatically - nothing to install by hand.
+  // NOTE: a codespace has no screen, so the WINDOW can't open there.
+  // The checks (beaker icon) still work because they run JavaFX headless.
+  "name": "My Game (Java 17)",
+  "image": "mcr.microsoft.com/devcontainers/java:3-17",
+  "features": {
+    // Adds Maven (the image already has Java 17).
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "none",
+      "installMaven": true,
+      "installGradle": false
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack"
+      ]
+    }
+  },
+  // Download JavaFX and JUnit once, so the first test run is fast.
+  "postCreateCommand": "mvn -B -q -DskipTests test-compile"
+}

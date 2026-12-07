@@ -1,0 +1,26 @@
+{
+  // Run and Debug panel (Ctrl+Shift+D): pick a configuration at the top, then press F5.
+  // Or just click "Run" above main() in Launcher.java.
+  //
+  //   - "Play: Launcher" starts your game.
+  //   - "Debug: Launcher" stops at breakpoints (red dots). Tip: put a breakpoint in MyGame.update()
+  //     to watch your variables change. F10 = next line, F11 = step into, F5 = continue, Shift+F5 = stop.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Play: Launcher",
+      "request": "launch",
+      "noDebug": true,
+      "mainClass": "game.Launcher",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "Debug: Launcher",
+      "request": "launch",
+      "mainClass": "game.Launcher",
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Build output - Maven recreates this every time you build or run
+target/
+*.class
+
+# Editor and OS clutter
+# (.vscode is ignored EXCEPT the files that set up Java and make the Run button work)
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+.idea/
+.DS_Store
+Thumbs.db
