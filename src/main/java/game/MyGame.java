@@ -24,9 +24,10 @@ import javafx.scene.paint.Color;
 public class MyGame extends Game {
 
     // ----- Constants: name your numbers (UPPER_SNAKE_CASE, static final) -----
-    private static final Color BACKGROUND = Color.web("#1b263b");
+    private static final Color BACKGROUND = Color.web("#406a37");
+    private static final Color PATHCOLOR = Color.web("#2a4324");
     private static final double[][] PATH = {
-        {600, 500}, {600, 300}, {200, 300}, {200, -50}
+        {600, 600}, {600, 275}, {200, 275}, {200, -50}
     };
     private static final int VELOCITY = 100;
     public static final double SPAWN_SECONDS = 5;
@@ -37,7 +38,7 @@ public class MyGame extends Game {
     Enemy enemy = new Enemy(PATH, VELOCITY);
     int pathPointNumber = 1;
     private double spawnTimer;
-    int lives = 3;
+    int lives = 50;
 
     /** TODO: give your game its own name. */
     @Override
@@ -58,7 +59,7 @@ public class MyGame extends Game {
     @Override
     public void reset() {
         // TODO: create your player, empty your lists, set lives and timers.
-        lives = 3;
+        lives = 50;
         enemies.clear();
         spawnTimer = 0;
     }
@@ -110,9 +111,13 @@ public class MyGame extends Game {
     public void render(GraphicsContext gc) {
         gc.setFill(BACKGROUND);
         gc.fillRect(0, 0, WIDTH, HEIGHT);
+        gc.setFill(PATHCOLOR);
+        for (int i = PATH.length - 1; i > 0; i--) {
+            gc.fillRect(PATH[i][0] - 10, PATH[i][1] - 10, Math.max(PATH[i - 1][0] - PATH[i][0], 50) + 20, Math.max(PATH[i - 1][1] - PATH[i][1], 50) + 20);
+        }
 
         // TODO: draw your objects, then the score on top.
-        drawCenteredText(gc, "lives = " + lives, 270, 32, Color.WHITE);
+        drawText(gc, "lives = " + lives, 0, 0, 32, Color.WHITE);
         for (Enemy enemy : enemies) {
             enemy.render(gc);
         }
