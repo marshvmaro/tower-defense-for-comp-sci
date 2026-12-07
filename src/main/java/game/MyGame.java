@@ -25,6 +25,19 @@ public class MyGame extends Game {
 
     // ----- Constants: name your numbers (UPPER_SNAKE_CASE, static final) -----
     private static final Color BACKGROUND = Color.web("#1b263b");
+    private static final double[][] PATH = {
+        {600, 500}, {600, 300}, {200, 300}, {200, -50}
+    };
+    private static final int VELOCITY = 100;
+    public static final double SPAWN_SECONDS = 5;
+    private final List<Enemy> enemies = new ArrayList<>();
+
+    // ----- Game state: your objects, lists, timers, lives ... -----
+
+    Enemy enemy = new Enemy(PATH, VELOCITY);
+    int pathPointNumber = 1;
+    private double spawnTimer;
+    int lives = 3;
     private static final Color TEXT = Color.web("#ffffff");
 
     // ----- Game state: your objects, lists, timers, lives ... -----
@@ -46,7 +59,7 @@ public class MyGame extends Game {
     /** TODO: give your game its own name. */
     @Override
     public String getTitle() {
-        return "My Game";
+        return "Tower Defense";
     }
 
     /** TODO: tell the player how to play (one short line each). */
@@ -62,6 +75,8 @@ public class MyGame extends Game {
     @Override
     public void reset() {
         // TODO: create your player, empty your lists, set lives and timers.
+        enemies.clear();
+        spawnTimer = 0;
         lives = 100;
         money = 500;
         enemySpeed = 1;
@@ -85,6 +100,39 @@ public class MyGame extends Game {
      */
     @Override
     public void update(double seconds, Input input) {
+        // TODO
+        spawnTimer += seconds;
+        if (spawnTimer >= SPAWN_SECONDS) {
+            spawnTimer -= SPAWN_SECONDS;
+            addEnemy(new Enemy(PATH, -VELOCITY));
+        }
+
+        for (Enemy enemy : enemies) {
+                if (enemy.getPathPointNumber() == 1) {
+                enemy.setVelocity(0, -VELOCITY);
+                enemy.update(seconds);
+            } else if (enemy.getPathPointNumber() == 2) {
+                enemy.setVelocity(-VELOCITY, 0);
+                enemy.update(seconds);
+            } else if (enemy.getPathPointNumber() == 3) {
+                enemy.setVelocity(0, -VELOCITY);
+                enemy.update(seconds);
+            }
+         if (enemy.getX() <= PATH[enemy.getPathPointNumber()][0] && enemy.getY() <= PATH[enemy.getPathPointNumber()][1]) {
+            enemy.setPosition(PATH[enemy.getPathPointNumber()][0], PATH[enemy.getPathPointNumber()][1]);
+            if (enemy.getPathPointNumber() >= 3) {
+                enemy.destroy();
+                lives--;
+            } else {
+                enemy.addPathPointNumber();
+            }
+            }
+        enemies.removeIf(e -> !e.isAlive());
+        }
+        if (lives == 0) {
+            gameOver();
+        }
+    }
         if (towerPicked != null && !towerPicked.isEmpty()) {
             mouseX = input.getMouseX();
             mouseY = input.getMouseY();
@@ -102,7 +150,11 @@ public class MyGame extends Game {
         gc.setFill(BACKGROUND);
         gc.fillRect(0, 0, WIDTH, HEIGHT);
 
-        for (Tower tower : placedTowers) {
+        // TODO: draw your objects, then the score on top.
+        drawCenteredText(gc, "lives = " + lives, 270, 32, Color.WHITE);
+        for (Enemy enemy : enemies) {
+            enemy.render(gc);
+                    for (Tower tower : placedTowers) {
             gc.drawImage(
                 registry.getImage(tower.getType()),
                 tower.getX()-24,
@@ -122,6 +174,10 @@ public class MyGame extends Game {
             );
         }
 
-        drawCenteredText(gc, "Tower Defense Game", 270, 32, TEXT);
+        }
+    }
+
+    public void addEnemy(Enemy enemy) {
+        enemies.add(enemy);
     }
 }
