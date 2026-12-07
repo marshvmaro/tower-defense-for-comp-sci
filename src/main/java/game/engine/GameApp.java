@@ -3,7 +3,6 @@ package game.engine;
 import java.util.function.Supplier;
 
 import game.MyGame;
-import static game.MyGame.mapPicked;
 import game.TowerLoader;
 import game.TowerRegistry;
 import game.TowerShop;
@@ -84,7 +83,7 @@ public class GameApp extends Application {
                 double seconds = lastTime == 0 ? 0 : (now - lastTime) / 1_000_000_000.0;
                 lastTime = now;
                 engine.tick(seconds);
-                shop.setVisible(engine.getState() == GameState.PLAYING && mapPicked);
+                shop.setVisible(engine.getState() == GameState.PLAYING /*&& mapPicked*/);
                 engine.render(gc);
             }
         }.start();

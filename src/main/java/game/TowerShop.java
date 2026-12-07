@@ -8,7 +8,7 @@ public class TowerShop {
 
     public HBox createShop(MyGame game, TowerRegistry registry) {
 
-        HBox shop = new HBox(15);
+        HBox shop = new HBox(10);
 
         for (String towerId : registry.getTowers().keySet()) {
 

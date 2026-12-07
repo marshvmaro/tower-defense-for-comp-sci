@@ -105,8 +105,8 @@ public class MyGame extends Game {
         for (Tower tower : placedTowers) {
             gc.drawImage(
                 registry.getImage(tower.getType()),
-                tower.getX(),
-                tower.getY(),
+                tower.getX()-24,
+                tower.getY()-24,
                 48,
                 48
             );
@@ -115,8 +115,8 @@ public class MyGame extends Game {
         if (towerPicked != null && !towerPicked.isEmpty()) {
             gc.drawImage(
                 registry.getImage(towerPicked),
-                mouseX,
-                mouseY,
+                mouseX-24,
+                mouseY-24,
                 48,
                 48
             );

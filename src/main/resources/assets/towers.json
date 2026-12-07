@@ -8,7 +8,7 @@
             "level_req": 1
         },
         "cannon": {
-            "image": "archer.png",
+            "image": "cannon.png",
             "damage": 1,
             "range": 150,
             "cost": 250,
