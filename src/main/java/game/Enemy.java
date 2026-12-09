@@ -13,14 +13,13 @@ public class Enemy extends GameObject {
 
     public Enemy(double[][] path, double velocity) {
         super(path[0][0], path[0][1], SIZE, SIZE);
-        health = 100;
+        health = 20;
         vy = velocity;
         pathPointNumber = 1;
     }
 
     @Override
     public void render(GraphicsContext gc) {
-        // TODO Auto-generated method stub
         gc.setFill(Color.BLACK);
         gc.fillRect(x, y, SIZE, SIZE);
     }
