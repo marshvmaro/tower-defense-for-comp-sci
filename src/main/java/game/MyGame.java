@@ -29,6 +29,8 @@ public class MyGame extends Game {
     private static final double[][] PATH = {
         {600, 600}, {600, 275}, {200, 275}, {200, -50}
     };
+    private static final int PATH_THICKNESS = 20;
+    private static final int PATH_OFFSET = PATH_THICKNESS / 2;
     private static final int VELOCITY = 100;
     public static final double SPAWN_SECONDS = 5;
     private final List<Enemy> enemies = new ArrayList<>();
@@ -36,9 +38,9 @@ public class MyGame extends Game {
     // ----- Game state: your objects, lists, timers, lives ... -----
 
     Enemy enemy = new Enemy(PATH, VELOCITY);
-    int pathPointNumber = 1;
     private double spawnTimer;
     int lives = 50;
+    ArrayList<Enemy> toRemove = new ArrayList<>();
 
     /** TODO: give your game its own name. */
     @Override
@@ -61,6 +63,7 @@ public class MyGame extends Game {
         // TODO: create your player, empty your lists, set lives and timers.
         lives = 50;
         enemies.clear();
+        toRemove.clear();
         spawnTimer = 0;
     }
 
@@ -73,13 +76,12 @@ public class MyGame extends Game {
      */
     @Override
     public void update(double seconds, Input input) {
-        // TODO
         spawnTimer += seconds;
         if (spawnTimer >= SPAWN_SECONDS) {
             spawnTimer -= SPAWN_SECONDS;
             addEnemy(new Enemy(PATH, -VELOCITY));
         }
-
+        enemies.removeAll(toRemove);
         for (Enemy enemy : enemies) {
                 if (enemy.getPathPointNumber() == 1) {
                 enemy.setVelocity(0, -VELOCITY);
@@ -94,13 +96,13 @@ public class MyGame extends Game {
          if (enemy.getX() <= PATH[enemy.getPathPointNumber()][0] && enemy.getY() <= PATH[enemy.getPathPointNumber()][1]) {
             enemy.setPosition(PATH[enemy.getPathPointNumber()][0], PATH[enemy.getPathPointNumber()][1]);
             if (enemy.getPathPointNumber() >= 3) {
-                enemy.destroy();
+                toRemove.add(enemy); //enemy.destroy();
                 lives--;
             } else {
                 enemy.addPathPointNumber();
             }
             }
-        enemies.removeIf(e -> !e.isAlive());
+
         }
         if (lives == 0) {
             gameOver();
@@ -113,7 +115,7 @@ public class MyGame extends Game {
         gc.fillRect(0, 0, WIDTH, HEIGHT);
         gc.setFill(PATHCOLOR);
         for (int i = PATH.length - 1; i > 0; i--) {
-            gc.fillRect(PATH[i][0] - 10, PATH[i][1] - 10, Math.max(PATH[i - 1][0] - PATH[i][0], 50) + 20, Math.max(PATH[i - 1][1] - PATH[i][1], 50) + 20);
+            gc.fillRect(PATH[i][0] - PATH_OFFSET, PATH[i][1] - PATH_OFFSET, Math.max(PATH[i - 1][0] - PATH[i][0], 50) + PATH_THICKNESS, Math.max(PATH[i - 1][1] - PATH[i][1], 50) + PATH_THICKNESS);
         }
 
         // TODO: draw your objects, then the score on top.
