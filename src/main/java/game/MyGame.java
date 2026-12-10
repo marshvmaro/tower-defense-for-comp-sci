@@ -40,9 +40,8 @@ public class MyGame extends Game {
     Enemy enemy = new Enemy(PATH, VELOCITY);
     private double spawnTimer;
     int lives = 50;
-    ArrayList<Enemy> toRemove = new ArrayList<>();
+    private final List<Enemy> toRemove = new ArrayList<>();
 
-    /** TODO: give your game its own name. */
     @Override
     public String getTitle() {
         return "Tower Defense";
@@ -52,8 +51,9 @@ public class MyGame extends Game {
     @Override
     public String[] getInstructions() {
         return new String[] {
-            "Arrow keys to move",
-            "P to pause",
+            "Defend your Castle from the Void.",
+            "Place down Towers to kill the Void before they reach your Castle.",
+            "P to pause"
         };
     }
 
@@ -119,7 +119,7 @@ public class MyGame extends Game {
         }
 
         // TODO: draw your objects, then the score on top.
-        drawText(gc, "lives = " + lives, 0, 0, 32, Color.WHITE);
+        drawText(gc, "Lives = " + lives, WIDTH - 160, 0, 32, Color.WHITE);
         for (Enemy enemy : enemies) {
             enemy.render(gc);
         }

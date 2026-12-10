@@ -22,6 +22,8 @@ public class Enemy extends GameObject {
     public void render(GraphicsContext gc) {
         gc.setFill(Color.BLACK);
         gc.fillRect(x, y, SIZE, SIZE);
+        gc.fillText("" + health, x + 10, y - 15, 50);
+        
     }
 
     public int getPathPointNumber() {
