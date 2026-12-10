@@ -81,29 +81,30 @@ public class MyGame extends Game {
             spawnTimer -= SPAWN_SECONDS;
             addEnemy(new Enemy(PATH, -VELOCITY));
         }
-        enemies.removeAll(toRemove);
+        enemies.removeIf(e -> !e.isAlive());
         for (Enemy enemy : enemies) {
+            checkEnemyHealth(enemy);
                 if (enemy.getPathPointNumber() == 1) {
                 enemy.setVelocity(0, -VELOCITY);
-                enemy.update(seconds);
             } else if (enemy.getPathPointNumber() == 2) {
                 enemy.setVelocity(-VELOCITY, 0);
-                enemy.update(seconds);
             } else if (enemy.getPathPointNumber() == 3) {
                 enemy.setVelocity(0, -VELOCITY);
-                enemy.update(seconds);
             }
+            enemy.update(seconds);
          if (enemy.getX() <= PATH[enemy.getPathPointNumber()][0] && enemy.getY() <= PATH[enemy.getPathPointNumber()][1]) {
             enemy.setPosition(PATH[enemy.getPathPointNumber()][0], PATH[enemy.getPathPointNumber()][1]);
             if (enemy.getPathPointNumber() >= 3) {
-                toRemove.add(enemy); //enemy.destroy();
+                enemy.destroy();
                 lives--;
             } else {
                 enemy.addPathPointNumber();
             }
             }
-
         }
+
+        enemies.removeIf(e -> !e.isAlive());
+
         if (lives == 0) {
             gameOver();
         }
@@ -127,5 +128,9 @@ public class MyGame extends Game {
 
     public void addEnemy(Enemy enemy) {
         enemies.add(enemy);
+    }
+
+    public void checkEnemyHealth(Enemy enemy) {
+        if (enemy.getHealth() <= 0) enemy.destroy();
     }
 }
