@@ -24,10 +24,13 @@ import javafx.scene.paint.Color;
 public class MyGame extends Game {
 
     // ----- Constants: name your numbers (UPPER_SNAKE_CASE, static final) -----
-    private static final Color BACKGROUND = Color.web("#1b263b");
+    private static final Color BACKGROUND = Color.web("#406a37");
+    private static final Color PATHCOLOR = Color.web("#2a4324");
     private static final double[][] PATH = {
-        {600, 500}, {600, 300}, {200, 300}, {200, -50}
+        {600, 600}, {600, 275}, {200, 275}, {200, -50}
     };
+    private static final int PATH_THICKNESS = 20;
+    private static final int PATH_OFFSET = PATH_THICKNESS / 2;
     private static final int VELOCITY = 100;
     public static final double SPAWN_SECONDS = 5;
     private final List<Enemy> enemies = new ArrayList<>();
@@ -35,11 +38,10 @@ public class MyGame extends Game {
     // ----- Game state: your objects, lists, timers, lives ... -----
 
     Enemy enemy = new Enemy(PATH, VELOCITY);
-    int pathPointNumber = 1;
     private double spawnTimer;
-    int lives = 3;
+    int lives = 50;
+    private final List<Enemy> toRemove = new ArrayList<>();
 
-    /** TODO: give your game its own name. */
     @Override
     public String getTitle() {
         return "Tower Defense";
@@ -49,8 +51,9 @@ public class MyGame extends Game {
     @Override
     public String[] getInstructions() {
         return new String[] {
-            "Arrow keys to move",
-            "P to pause",
+            "Defend your Castle from the Void.",
+            "Place down Towers to kill the Void before they reach your Castle.",
+            "P to pause"
         };
     }
 
@@ -58,8 +61,9 @@ public class MyGame extends Game {
     @Override
     public void reset() {
         // TODO: create your player, empty your lists, set lives and timers.
-        lives = 3;
+        lives = 50;
         enemies.clear();
+        toRemove.clear();
         spawnTimer = 0;
     }
 
@@ -72,24 +76,22 @@ public class MyGame extends Game {
      */
     @Override
     public void update(double seconds, Input input) {
-        // TODO
         spawnTimer += seconds;
         if (spawnTimer >= SPAWN_SECONDS) {
             spawnTimer -= SPAWN_SECONDS;
             addEnemy(new Enemy(PATH, -VELOCITY));
         }
-
+        enemies.removeIf(e -> !e.isAlive());
         for (Enemy enemy : enemies) {
+            checkEnemyHealth(enemy);
                 if (enemy.getPathPointNumber() == 1) {
                 enemy.setVelocity(0, -VELOCITY);
-                enemy.update(seconds);
             } else if (enemy.getPathPointNumber() == 2) {
                 enemy.setVelocity(-VELOCITY, 0);
-                enemy.update(seconds);
             } else if (enemy.getPathPointNumber() == 3) {
                 enemy.setVelocity(0, -VELOCITY);
-                enemy.update(seconds);
             }
+            enemy.update(seconds);
          if (enemy.getX() <= PATH[enemy.getPathPointNumber()][0] && enemy.getY() <= PATH[enemy.getPathPointNumber()][1]) {
             enemy.setPosition(PATH[enemy.getPathPointNumber()][0], PATH[enemy.getPathPointNumber()][1]);
             if (enemy.getPathPointNumber() >= 3) {
@@ -99,8 +101,10 @@ public class MyGame extends Game {
                 enemy.addPathPointNumber();
             }
             }
-        enemies.removeIf(e -> !e.isAlive());
         }
+
+        enemies.removeIf(e -> !e.isAlive());
+
         if (lives == 0) {
             gameOver();
         }
@@ -110,9 +114,13 @@ public class MyGame extends Game {
     public void render(GraphicsContext gc) {
         gc.setFill(BACKGROUND);
         gc.fillRect(0, 0, WIDTH, HEIGHT);
+        gc.setFill(PATHCOLOR);
+        for (int i = PATH.length - 1; i > 0; i--) {
+            gc.fillRect(PATH[i][0] - PATH_OFFSET, PATH[i][1] - PATH_OFFSET, Math.max(PATH[i - 1][0] - PATH[i][0], 50) + PATH_THICKNESS, Math.max(PATH[i - 1][1] - PATH[i][1], 50) + PATH_THICKNESS);
+        }
 
         // TODO: draw your objects, then the score on top.
-        drawCenteredText(gc, "lives = " + lives, 270, 32, Color.WHITE);
+        drawText(gc, "Lives = " + lives, WIDTH - 160, 0, 32, Color.WHITE);
         for (Enemy enemy : enemies) {
             enemy.render(gc);
         }
@@ -120,5 +128,9 @@ public class MyGame extends Game {
 
     public void addEnemy(Enemy enemy) {
         enemies.add(enemy);
+    }
+
+    public void checkEnemyHealth(Enemy enemy) {
+        if (enemy.getHealth() <= 0) enemy.destroy();
     }
 }
