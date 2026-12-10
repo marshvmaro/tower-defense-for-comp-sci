@@ -1,10 +1,12 @@
 package game;
 
 public class TowerData {
-    private String image;
-    private int damage;
-    private int range;
-    private int cost;
+    String image;
+    int damage;
+    int range;
+    int cost;
+    int levelReq;
+    double cooldown;
 
     public String getImage() {
         return image;
@@ -20,5 +22,11 @@ public class TowerData {
 
     public int getCost() {
         return cost;
+    }
+    public int getLevelReq() {
+        return levelReq;
+    }
+    public double getCooldown() {
+        return cooldown;
     }
 }

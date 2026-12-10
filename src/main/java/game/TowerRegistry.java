@@ -13,6 +13,9 @@ public class TowerRegistry {
     public Map<String, TowerData> getTowers() {
         return towers;
     }
+    public TowerData getTower(String towerId) {
+        return towers.get(towerId);
+    }
 
     public Image getImage(String towerId) {
 
@@ -41,6 +44,7 @@ public class TowerRegistry {
         Image image = new Image(stream);
 
         images.put(towerId, image);
+        
 
         return image;
     }

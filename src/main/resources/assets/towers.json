@@ -2,17 +2,19 @@
     "towers": {
         "archer": {
             "image": "archer.png",
-            "damage": 1,
+            "damage": 5,
             "range": 150,
             "cost": 250,
-            "level_req": 1
+            "level_req": 1,
+            "cooldown": 1
         },
         "cannon": {
             "image": "cannon.png",
-            "damage": 1,
+            "damage": 10,
             "range": 150,
             "cost": 250,
-            "level_req": 5
+            "level_req": 5,
+            "cooldown": 1.5
         }
     }
 }
