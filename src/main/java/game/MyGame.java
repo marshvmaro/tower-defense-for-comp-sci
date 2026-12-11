@@ -1,3 +1,4 @@
+
 package game;
 
 import java.util.ArrayList;
@@ -5,27 +6,17 @@ import java.util.List;
 
 import game.engine.Game;
 import game.engine.Input;
+import javafx.geometry.Point2D;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
-/**
- * CS 3.3.0 My Game - YOUR game goes here.
- *
- * Plan it first in GAME-DESIGN.md. Then build it one small iteration at a time:
- *   Iteration 1 (MVP): the smallest version that is a game - something to control, a goal, a way to lose.
- *   Iterations 2, 3, ...: add one feature at a time, on its own branch, with small commits.
- *
- * The framework (the game.engine package) already does the window, the game loop, the keyboard and
- * mouse, the title screen, pausing (P), the score, and the game-over screen. Look at
- * game/example/CatchTheStars.java to see a whole small game built with it.
- *
- * Make each thing in your game its own class that extends GameObject (like Basket and Star).
- */
+
 public class MyGame extends Game {
 
     // ----- Constants: name your numbers (UPPER_SNAKE_CASE, static final) -----
     private static final Color BACKGROUND = Color.web("#406a37");
     private static final Color PATHCOLOR = Color.web("#2a4324");
+    private static final Color TEXT = Color.WHITE;
     private static final double[][] PATH = {
         {600, 600}, {600, 275}, {200, 275}, {200, -50}
     };
@@ -33,21 +24,46 @@ public class MyGame extends Game {
     private static final int PATH_OFFSET = PATH_THICKNESS / 2;
     private static final int VELOCITY = 100;
     public static final double SPAWN_SECONDS = 5;
-    private final List<Enemy> enemies = new ArrayList<>();
 
     // ----- Game state: your objects, lists, timers, lives ... -----
 
     Enemy enemy = new Enemy(PATH, VELOCITY);
     private double spawnTimer;
-    int lives = 50;
     private final List<Enemy> toRemove = new ArrayList<>();
 
+    // ----- Game state -----
+    int lives;
+    int money;
+    int enemySpeed;
+    int round;
+    int timer;
+
+    double mouseX;
+    double mouseY;
+
+    public String towerPicked;
+
+    public boolean mapPicked = false;
+
+    private TowerShooter shooter = new TowerShooter();
+    private Money moneyClass = new Money();
+
+    private List<Tower> placedTowers = new ArrayList<>();
+    private final List<Enemy> enemies = new ArrayList<>();
+
+    private TowerRegistry registry;
+
+    // ----- Tower selection -----
+    public void selectTower(String tower) {
+        towerPicked = tower;
+    }
+
+    // ----- Game information -----
     @Override
     public String getTitle() {
         return "Tower Defense";
     }
 
-    /** TODO: tell the player how to play (one short line each). */
     @Override
     public String[] getInstructions() {
         return new String[] {
@@ -57,26 +73,43 @@ public class MyGame extends Game {
         };
     }
 
-    /** Sets up a NEW game. Called every time the player starts or restarts. */
+
+    // ----- Reset -----
     @Override
     public void reset() {
-        // TODO: create your player, empty your lists, set lives and timers.
-        lives = 50;
+        lives = 100;
+        money = 500;
+        enemySpeed = 1;
+        round = 0;
         enemies.clear();
         toRemove.clear();
         spawnTimer = 0;
+        towerPicked = "";
+
+        TowerHandler.towerPositions.clear();
+
+        placedTowers.clear();
+        enemies.clear();
+
+        registry = TowerLoader.load();
+
+        System.out.println("Registry loaded!");
+        System.out.println("JSON loaded");
+
+        registry.getImage("archer");
+        registry.getImage("cannon");
+
+        System.out.println("Images loaded");
     }
 
-    /**
-     * Changes the game a little, about 60 times a second.
-     *   - read the input and move the player
-     *   - move everything else
-     *   - check what touches what (intersects)
-     *   - add score, lose lives, call gameOver() when the player loses
-     */
+    // ----- Update -----
     @Override
     public void update(double seconds, Input input) {
+        timer++;
+
+        // Enemy spawning
         spawnTimer += seconds;
+
         if (spawnTimer >= SPAWN_SECONDS) {
             spawnTimer -= SPAWN_SECONDS;
             addEnemy(new Enemy(PATH, -VELOCITY));
@@ -88,17 +121,31 @@ public class MyGame extends Game {
                 enemy.setVelocity(0, -VELOCITY);
             } else if (enemy.getPathPointNumber() == 2) {
                 enemy.setVelocity(-VELOCITY, 0);
-            } else if (enemy.getPathPointNumber() == 3) {
-                enemy.setVelocity(0, -VELOCITY);
+
+        // Enemy movement
+        for (Enemy targetenemy : enemies) {
+
+            Point2D enemyPoint = new Point2D(enemy.getX(), enemy.getY());
+
+            if (targetenemy.getPathPointNumber() == 1) {
+                targetenemy.setVelocity(0, -VELOCITY);
+                targetenemy.update(seconds);
+
+            } else if (targetenemy.getPathPointNumber() == 2) {
+                targetenemy.setVelocity(-VELOCITY, 0);
+                targetenemy.update(seconds);
+
+            } else if (targetenemy.getPathPointNumber() == 3) {
+                targetenemy.setVelocity(0, -VELOCITY);
             }
-            enemy.update(seconds);
-         if (enemy.getX() <= PATH[enemy.getPathPointNumber()][0] && enemy.getY() <= PATH[enemy.getPathPointNumber()][1]) {
-            enemy.setPosition(PATH[enemy.getPathPointNumber()][0], PATH[enemy.getPathPointNumber()][1]);
-            if (enemy.getPathPointNumber() >= 3) {
-                enemy.destroy();
+            targetenemy.update(seconds);
+         if (targetenemy.getX() <= PATH[targetenemy.getPathPointNumber()][0] && targetenemy.getY() <= PATH[targetenemy.getPathPointNumber()][1]) {
+            targetenemy.setPosition(PATH[targetenemy.getPathPointNumber()][0], PATH[targetenemy.getPathPointNumber()][1]);
+            if (targetenemy.getPathPointNumber() >= 3) {
+                targetenemy.destroy();
                 lives--;
             } else {
-                enemy.addPathPointNumber();
+                targetenemy.addPathPointNumber();
             }
             }
         }
@@ -110,8 +157,78 @@ public class MyGame extends Game {
         }
     }
     /** Draws everything, back to front. */
+
+            if (enemy.getX() <= PATH[enemy.getPathPointNumber()][0]
+                    && enemy.getY() <= PATH[enemy.getPathPointNumber()][1]) {
+
+                enemy.setPosition(
+                    PATH[enemy.getPathPointNumber()][0],
+                    PATH[enemy.getPathPointNumber()][1]
+                );
+
+                if (enemy.getPathPointNumber() >= 3) {
+                    enemy.destroy();
+                    lives--;
+                } else {
+                    enemy.addPathPointNumber();
+                }
+
+            }
+        }
+
+        // Remove destroyed enemies
+        enemies.removeIf(e -> !e.isAlive());
+        // Tower placement
+        if (towerPicked != null && !towerPicked.isEmpty()) {
+
+        if (money >= registry.getTower(towerPicked).getCost()){
+
+            mouseX = input.getMouseX();
+            mouseY = input.getMouseY();
+            if (input.wasClicked()) {
+                placedTowers.add(
+                    new Tower(towerPicked, mouseX, mouseY)
+                );
+                money = moneyClass.doMoneyThings(towerPicked, money);
+                Point2D tower = new Point2D(mouseX, mouseY);
+                towerPicked = "";
+            }
+        }
+    }
+        for (Tower towerObject : placedTowers) {
+
+            Point2D towerPoint = new Point2D(
+                towerObject.getX(),
+                towerObject.getY()
+            );
+            
+
+            for (Enemy enemy : enemies) {
+
+                Point2D enemyPoint = new Point2D(
+                    enemy.getX(),
+                    enemy.getY()
+
+                );
+                shooter.multiShoot(enemyPoint, towerPoint, towerObject.getType(), enemy, timer);
+                if (enemy.getHealth() <= 0){
+                    enemy.destroy();
+                    money = moneyClass.gainMoney(money);
+                }
+            }
+        }
+    
+        // Game over
+        if (lives <= 0) {
+            gameOver();
+        }
+        System.out.println(money);
+    }
+
+    // ----- Render -----
     @Override
     public void render(GraphicsContext gc) {
+
         gc.setFill(BACKGROUND);
         gc.fillRect(0, 0, WIDTH, HEIGHT);
         gc.setFill(PATHCOLOR);
@@ -121,11 +238,59 @@ public class MyGame extends Game {
 
         // TODO: draw your objects, then the score on top.
         drawText(gc, "Lives = " + lives, WIDTH - 160, 0, 32, Color.WHITE);
-        for (Enemy enemy : enemies) {
-            enemy.render(gc);
+
+        // Draw placed towers
+        for (Tower tower : placedTowers) {
+            gc.drawImage(
+                registry.getImage(tower.getType()),
+                tower.getX() - 24,
+                tower.getY() - 24,
+                48,
+                48
+            );
         }
+
+        // Draw tower preview
+        if (towerPicked != null && !towerPicked.isEmpty()) {
+            if (money >= registry.getTower(towerPicked).getCost()){
+            gc.drawImage(
+                registry.getImage(towerPicked),
+                mouseX - 24,
+                mouseY - 24,
+                48,
+                48
+            );
+        }
+        }
+
+        // Draw UI
+        drawText(
+            gc,
+            "Lives: " + lives,
+            0,
+            500,
+            32,
+            TEXT
+        );
+
+        drawCenteredText(
+            gc,
+            "Money: " + money,
+            400,
+            32,
+            TEXT
+        );
+
+        drawCenteredText(
+            gc,
+            "Tower Defense Game",
+            450,
+            32,
+            TEXT
+        );
     }
 
+    // ----- Enemy management -----
     public void addEnemy(Enemy enemy) {
         enemies.add(enemy);
     }
