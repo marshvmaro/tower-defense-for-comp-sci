@@ -29,6 +29,7 @@ public class MyGame extends Game {
     int money;
     int enemySpeed;
     int round;
+    int timer;
 
     double mouseX;
     double mouseY;
@@ -97,6 +98,7 @@ public class MyGame extends Game {
     // ----- Update -----
     @Override
     public void update(double seconds, Input input) {
+        timer++;
 
         // Enemy spawning
         spawnTimer += seconds;
@@ -176,7 +178,7 @@ public class MyGame extends Game {
                     enemy.getY()
 
                 );
-                shooter.shoot(enemyPoint, towerPoint, towerObject.getType(), enemy);
+                shooter.multiShoot(enemyPoint, towerPoint, towerObject.getType(), enemy, timer);
                 if (enemy.getHealth() <= 0){
                     enemy.destroy();
                     money = moneyClass.gainMoney(money);
@@ -240,7 +242,7 @@ public class MyGame extends Game {
         drawCenteredText(
             gc,
             "Money: " + money,
-            310,
+            400,
             32,
             TEXT
         );
@@ -248,7 +250,7 @@ public class MyGame extends Game {
         drawCenteredText(
             gc,
             "Tower Defense Game",
-            350,
+            450,
             32,
             TEXT
         );
