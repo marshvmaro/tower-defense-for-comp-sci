@@ -34,6 +34,7 @@ public class MyGame extends Game {
     private static final int VELOCITY = 100;
     public static final double SPAWN_SECONDS = 5;
     private final List<Enemy> enemies = new ArrayList<>();
+    private final Waves waves = new Waves(1);
 
     // ----- Game state: your objects, lists, timers, lives ... -----
 
@@ -60,7 +61,6 @@ public class MyGame extends Game {
     /** Sets up a NEW game. Called every time the player starts or restarts. */
     @Override
     public void reset() {
-        // TODO: create your player, empty your lists, set lives and timers.
         lives = 50;
         enemies.clear();
         toRemove.clear();
@@ -76,10 +76,17 @@ public class MyGame extends Game {
      */
     @Override
     public void update(double seconds, Input input) {
+
         spawnTimer += seconds;
-        if (spawnTimer >= SPAWN_SECONDS) {
-            spawnTimer -= SPAWN_SECONDS;
-            addEnemy(new Enemy(PATH, -VELOCITY));
+        if (spawnTimer >= waves.getSpawnSeconds()) {
+            spawnTimer -= waves.getSpawnSeconds();
+            if (waves.getNumberEnemies() > 0) {
+                addEnemy(new Enemy(PATH, -VELOCITY));
+                waves.minusNumberEnemies();
+            } else {
+                waves.addWaveNumber();
+                waves.start();
+            }
         }
         enemies.removeIf(e -> !e.isAlive());
         for (Enemy enemy : enemies) {
