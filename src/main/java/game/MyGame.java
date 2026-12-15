@@ -119,7 +119,9 @@ public class MyGame extends Game {
                 waves.start();
             }
         }
+
         enemies.removeIf(e -> !e.isAlive());
+        
         for (Enemy enemy : enemies) {
             checkEnemyHealth(enemy);
                 if (enemy.getPathPointNumber() == 1) {
@@ -140,8 +142,9 @@ public class MyGame extends Game {
 
             } else if (targetenemy.getPathPointNumber() == 3) {
                 targetenemy.setVelocity(0, -VELOCITY);
+                targetenemy.update(seconds);
             }
-            targetenemy.update(seconds);
+            
          if (targetenemy.getX() <= PATH[targetenemy.getPathPointNumber()][0] && targetenemy.getY() <= PATH[targetenemy.getPathPointNumber()][1]) {
             targetenemy.setPosition(PATH[targetenemy.getPathPointNumber()][0], PATH[targetenemy.getPathPointNumber()][1]);
             if (targetenemy.getPathPointNumber() >= 3) {
@@ -239,6 +242,10 @@ public class MyGame extends Game {
         }
 
         drawText(gc, "Lives = " + lives, WIDTH - 160, 0, 32, Color.WHITE);
+
+        for (Enemy enemy : enemies) {
+            enemy.render(gc);
+        }
 
         // Draw placed towers
         for (Tower tower : placedTowers) {
