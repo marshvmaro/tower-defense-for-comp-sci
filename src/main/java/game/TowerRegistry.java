@@ -19,7 +19,7 @@ public class TowerRegistry {
 
     public Image getImage(String towerId) {
 
-    System.out.println("getImage called: " + towerId);
+    // System.out.println("getImage called: " + towerId);
         if (images.containsKey(towerId)) {
             return images.get(towerId);
         }

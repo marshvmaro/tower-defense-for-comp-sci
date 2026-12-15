@@ -36,10 +36,14 @@ public class MyGame extends Game {
     int money;
     int enemySpeed;
     int round;
-    int timer;
 
+    double timer;
     double mouseX;
     double mouseY;
+    double lastFire;
+    double projectileTimer;
+
+    boolean shot = false;
 
     public String towerPicked;
 
@@ -47,8 +51,10 @@ public class MyGame extends Game {
 
     private TowerShooter shooter = new TowerShooter();
     private Money moneyClass = new Money();
+    private DistanceCalc distance = new DistanceCalc();
 
     private List<Tower> placedTowers = new ArrayList<>();
+    private List<Enemy> pickedEnemies = new ArrayList<>();
     private final List<Enemy> enemies = new ArrayList<>();
 
     private TowerRegistry registry;
@@ -249,7 +255,6 @@ public class MyGame extends Game {
         if (lives <= 0) {
             gameOver();
         }
-        System.out.println(money);
     }
 
     // ----- Render -----
@@ -263,12 +268,8 @@ public class MyGame extends Game {
             gc.fillRect(PATH[i][0] - PATH_OFFSET, PATH[i][1] - PATH_OFFSET, Math.max(PATH[i - 1][0] - PATH[i][0], 50) + PATH_THICKNESS, Math.max(PATH[i - 1][1] - PATH[i][1], 50) + PATH_THICKNESS);
         }
 
-<<<<<<< HEAD
-        drawText(gc, "Lives = " + lives, WIDTH - 180, 0, 32, Color.WHITE);
-=======
         // TODO: draw your objects, then the score on top.
         drawText(gc, "Lives = " + lives, WIDTH - 160, 0, 32, Color.WHITE);
->>>>>>> ff205cc619ebb1e2be7bb580e88884ac05ea93ae
 
         // Draw placed towers
         for (Tower tower : placedTowers) {

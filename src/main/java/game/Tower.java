@@ -4,11 +4,13 @@ public class Tower {
     private String type;
     private double x;
     private double y;
+    public double lastFire;
 
     public Tower(String type, double x, double y) {
         this.type = type;
         this.x = x;
         this.y = y;
+        this.lastFire = lastFire;
     }
 
     public String getType() {
@@ -21,5 +23,14 @@ public class Tower {
 
     public double getY() {
         return y;
+    }
+
+    public double getLastFire() {
+        return lastFire;
+    }
+
+    public double setLastFire(double firedLast) {
+        lastFire = firedLast;
+        return lastFire;
     }
 }
