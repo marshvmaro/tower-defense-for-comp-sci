@@ -24,6 +24,8 @@ public class MyGame extends Game {
     private static final int PATH_OFFSET = PATH_THICKNESS / 2;
     private static final int VELOCITY = 100;
     public static final double SPAWN_SECONDS = 5;
+    private final List<Enemy> enemies = new ArrayList<>();
+    private final Waves waves = new Waves(1);
 
     // ----- Game state: your objects, lists, timers, lives ... -----
 
@@ -105,14 +107,17 @@ public class MyGame extends Game {
     // ----- Update -----
     @Override
     public void update(double seconds, Input input) {
-        timer++;
 
-        // Enemy spawning
         spawnTimer += seconds;
-
-        if (spawnTimer >= SPAWN_SECONDS) {
-            spawnTimer -= SPAWN_SECONDS;
-            addEnemy(new Enemy(PATH, -VELOCITY));
+        if (spawnTimer >= waves.getSpawnSeconds()) {
+            spawnTimer -= waves.getSpawnSeconds();
+            if (waves.getNumberEnemies() > 0) {
+                addEnemy(new Enemy(PATH, -VELOCITY));
+                waves.minusNumberEnemies();
+            } else {
+                waves.addWaveNumber();
+                waves.start();
+            }
         }
         enemies.removeIf(e -> !e.isAlive());
         for (Enemy enemy : enemies) {
