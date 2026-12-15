@@ -10,8 +10,8 @@
   <packaging>jar</packaging>
 
   <properties>
-    <maven.compiler.source>17</maven.compiler.source>
-    <maven.compiler.target>17</maven.compiler.target>
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <!-- JavaFX 21 is a long-term-support release and runs on Java 17 or newer. -->
     <javafx.version>21.0.5</javafx.version>
@@ -40,6 +40,11 @@
       <version>21.0.2</version>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+      <version>2.13.2</version>
+  </dependency>
   </dependencies>
 
   <build>

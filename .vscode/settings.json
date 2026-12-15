@@ -12,5 +12,6 @@
   // While stopped at a breakpoint, show variable values right next to the code.
   "debug.inlineValues": "on",
   // Switch to the Run and Debug view only when a breakpoint is hit.
-  "debug.openDebug": "openOnDebugBreak"
+  "debug.openDebug": "openOnDebugBreak",
+  "java.debug.settings.onBuildFailureProceed": true
 }
