@@ -36,10 +36,14 @@ public class MyGame extends Game {
     int money;
     int enemySpeed;
     int round;
-    int timer;
 
+    double timer;
     double mouseX;
     double mouseY;
+    double lastFire;
+    double projectileTimer;
+
+    boolean shot = false;
 
     public String towerPicked;
 
@@ -47,8 +51,10 @@ public class MyGame extends Game {
 
     private TowerShooter shooter = new TowerShooter();
     private Money moneyClass = new Money();
+    private DistanceCalc distance = new DistanceCalc();
 
     private List<Tower> placedTowers = new ArrayList<>();
+    private List<Enemy> pickedEnemies = new ArrayList<>();
     private final List<Enemy> enemies = new ArrayList<>();
 
     private TowerRegistry registry;
