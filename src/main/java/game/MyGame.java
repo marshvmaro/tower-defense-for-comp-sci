@@ -1,4 +1,3 @@
-
 package game;
 
 import java.util.ArrayList;
@@ -22,18 +21,23 @@ public class MyGame extends Game {
     };
 
     private static final int VELOCITY = 100;
-    public static final double SPAWN_SECONDS = 5;
+    public static final double SPAWN_SECONDS = 1;
+    public static final double PROJECTILE_SECONDS = .5;
 
     // ----- Game state -----
     int lives;
     int money;
     int enemySpeed;
     int round;
-    int timer;
 
+    double timer;
     double mouseX;
     double mouseY;
     double spawnTimer;
+    double lastFire;
+    double projectileTimer;
+
+    boolean shot = false;
 
     public String towerPicked;
 
@@ -41,8 +45,10 @@ public class MyGame extends Game {
 
     private TowerShooter shooter = new TowerShooter();
     private Money moneyClass = new Money();
+    private DistanceCalc distance = new DistanceCalc();
 
     private List<Tower> placedTowers = new ArrayList<>();
+    private List<Enemy> pickedEnemies = new ArrayList<>();
     private final List<Enemy> enemies = new ArrayList<>();
 
     private TowerRegistry registry;
@@ -98,10 +104,11 @@ public class MyGame extends Game {
     // ----- Update -----
     @Override
     public void update(double seconds, Input input) {
-        timer++;
+        timer+=seconds;
 
         // Enemy spawning
         spawnTimer += seconds;
+        projectileTimer+=seconds;
 
         if (spawnTimer >= SPAWN_SECONDS) {
             spawnTimer -= SPAWN_SECONDS;
@@ -155,7 +162,7 @@ public class MyGame extends Game {
             mouseY = input.getMouseY();
             if (input.wasClicked()) {
                 placedTowers.add(
-                    new Tower(towerPicked, mouseX, mouseY)
+                    new Tower(towerPicked, mouseX, mouseY, lastFire)
                 );
                 money = moneyClass.doMoneyThings(towerPicked, money);
                 Point2D tower = new Point2D(mouseX, mouseY);
@@ -163,28 +170,68 @@ public class MyGame extends Game {
             }
         }
     }
+        // for (Tower towerObject : placedTowers) {
+            
+
+        //     Point2D towerPoint = new Point2D(towerObject.getX(), towerObject.getY());
+
+        //     for (Enemy enemy : enemies) {
+
+        //         Point2D enemyPoint = new Point2D(
+        //             enemy.getX(),
+        //             enemy.getY()
+        //         );
+        //         if (timer - towerObject.getLastFire() >= registry.getTower(towerObject.getType()).getCooldown()) {
+        //             shooter.multiShoot(enemyPoint, towerPoint, towerObject.getType(), enemy);
+        //             lastFire = towerObject.setLastFire(timer);
+        //         }
+        //         if (enemy.getHealth() <= 0){
+        //             enemy.destroy();
+        //             money = moneyClass.gainMoney(money);
+        //         }
+        //     }
+        // }
         for (Tower towerObject : placedTowers) {
 
-            Point2D towerPoint = new Point2D(
-                towerObject.getX(),
-                towerObject.getY()
-            );
-            
+            pickedEnemies.clear();
+
+            Point2D towerPoint = new Point2D(towerObject.getX(), towerObject.getY());
 
             for (Enemy enemy : enemies) {
 
                 Point2D enemyPoint = new Point2D(
                     enemy.getX(),
                     enemy.getY()
-
                 );
-                shooter.multiShoot(enemyPoint, towerPoint, towerObject.getType(), enemy, timer);
-                if (enemy.getHealth() <= 0){
+                // if (timer - towerObject.getLastFire() >= registry.getTower(towerObject.getType()).getCooldown() && TowerShooter.distanceTo(enemyPoint, towerPoint) <= registry.getTower(towerObject.getType()).getRange()) {
+                //     shooter.singleShoot(enemyPoint, towerPoint, towerObject.getType(), enemy);
+                //     towerObject.setLastFire(timer);
+                // }
+                if (enemy.getHealth() <= 0 && enemy.getMoneyAwarded() == false){
                     enemy.destroy();
                     money = moneyClass.gainMoney(money);
+                    enemy.setMoneyAwarded();
+                }
+                if (enemy.isAlive()) {
+                    if ((TowerShooter.distanceTo(enemyPoint, towerPoint)) > registry.getTower(towerObject.getType()).getRange()) {
+                        continue;
+                    }
+                    if ((TowerShooter.distanceTo(enemyPoint, towerPoint)) <= registry.getTower(towerObject.getType()).getRange()) {
+                        pickedEnemies.add(enemy);
+                        enemy = distance.distanceCalc(registry.getTower(towerObject.getType()).getRange(), towerPoint, pickedEnemies, PATH);
+                        enemyPoint = new Point2D(enemy.getX(), enemy.getY());
+                        if (timer - towerObject.getLastFire() >= registry.getTower(towerObject.getType()).getCooldown()){
+                            shooter.singleShoot(enemyPoint, towerPoint, towerObject.getType(), enemy);
+                            towerObject.setLastFire(timer);
+                            break;
+                        }
+                    }
                 }
             }
         }
+
+
+
     
         // Game over
         if (lives <= 0) {
