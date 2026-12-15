@@ -203,20 +203,41 @@ public class MyGame extends Game {
             );
             
 
-            for (Enemy enemy : enemies) {
+                        for (Enemy enemy : enemies) {
 
                 Point2D enemyPoint = new Point2D(
                     enemy.getX(),
                     enemy.getY()
-
                 );
-                shooter.multiShoot(enemyPoint, towerPoint, towerObject.getType(), enemy, timer);
-                if (enemy.getHealth() <= 0){
+                // if (timer - towerObject.getLastFire() >= registry.getTower(towerObject.getType()).getCooldown() && TowerShooter.distanceTo(enemyPoint, towerPoint) <= registry.getTower(towerObject.getType()).getRange()) {
+                //     shooter.singleShoot(enemyPoint, towerPoint, towerObject.getType(), enemy);
+                //     towerObject.setLastFire(timer);
+                // }
+                if (enemy.getHealth() <= 0 && enemy.getMoneyAwarded() == false){
                     enemy.destroy();
                     money = moneyClass.gainMoney(money);
+                    enemy.setMoneyAwarded();
+                }
+                if (enemy.isAlive()) {
+                    if ((TowerShooter.distanceTo(enemyPoint, towerPoint)) > registry.getTower(towerObject.getType()).getRange()) {
+                        continue;
+                    }
+                    if ((TowerShooter.distanceTo(enemyPoint, towerPoint)) <= registry.getTower(towerObject.getType()).getRange()) {
+                        pickedEnemies.add(enemy);
+                        enemy = distance.distanceCalc(registry.getTower(towerObject.getType()).getRange(), towerPoint, pickedEnemies, PATH);
+                        enemyPoint = new Point2D(enemy.getX(), enemy.getY());
+                        if (timer - towerObject.getLastFire() >= registry.getTower(towerObject.getType()).getCooldown()){
+                            shooter.singleShoot(enemyPoint, towerPoint, towerObject.getType(), enemy);
+                            towerObject.setLastFire(timer);
+                            break;
+                        }
+                    }
                 }
             }
         }
+
+
+
     
         // Game over
         if (lives <= 0) {
