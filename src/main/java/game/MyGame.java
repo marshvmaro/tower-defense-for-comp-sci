@@ -51,7 +51,6 @@ public class MyGame extends Game {
     private Money moneyClass = new Money();
 
     private List<Tower> placedTowers = new ArrayList<>();
-    private final List<Enemy> enemies = new ArrayList<>();
 
     private TowerRegistry registry;
 
@@ -107,6 +106,7 @@ public class MyGame extends Game {
     // ----- Update -----
     @Override
     public void update(double seconds, Input input) {
+        timer++;
 
         spawnTimer += seconds;
         if (spawnTimer >= waves.getSpawnSeconds()) {
@@ -129,8 +129,6 @@ public class MyGame extends Game {
 
         // Enemy movement
         for (Enemy targetenemy : enemies) {
-
-            Point2D enemyPoint = new Point2D(enemy.getX(), enemy.getY());
 
             if (targetenemy.getPathPointNumber() == 1) {
                 targetenemy.setVelocity(0, -VELOCITY);
@@ -195,7 +193,6 @@ public class MyGame extends Game {
                     new Tower(towerPicked, mouseX, mouseY)
                 );
                 money = moneyClass.doMoneyThings(towerPicked, money);
-                Point2D tower = new Point2D(mouseX, mouseY);
                 towerPicked = "";
             }
         }
@@ -241,7 +238,6 @@ public class MyGame extends Game {
             gc.fillRect(PATH[i][0] - PATH_OFFSET, PATH[i][1] - PATH_OFFSET, Math.max(PATH[i - 1][0] - PATH[i][0], 50) + PATH_THICKNESS, Math.max(PATH[i - 1][1] - PATH[i][1], 50) + PATH_THICKNESS);
         }
 
-        // TODO: draw your objects, then the score on top.
         drawText(gc, "Lives = " + lives, WIDTH - 160, 0, 32, Color.WHITE);
 
         // Draw placed towers
