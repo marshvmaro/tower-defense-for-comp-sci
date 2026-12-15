@@ -24,8 +24,6 @@ public class MyGame extends Game {
     private static final int PATH_OFFSET = PATH_THICKNESS / 2;
     private static final int VELOCITY = 100;
     public static final double SPAWN_SECONDS = 5;
-    private final List<Enemy> enemies = new ArrayList<>();
-    private final Waves waves = new Waves(1);
 
     // ----- Game state: your objects, lists, timers, lives ... -----
 
@@ -51,6 +49,7 @@ public class MyGame extends Game {
     private Money moneyClass = new Money();
 
     private List<Tower> placedTowers = new ArrayList<>();
+    private final List<Enemy> enemies = new ArrayList<>();
 
     private TowerRegistry registry;
 
@@ -108,23 +107,25 @@ public class MyGame extends Game {
     public void update(double seconds, Input input) {
         timer++;
 
+        // Enemy spawning
         spawnTimer += seconds;
-        if (spawnTimer >= waves.getSpawnSeconds()) {
-            spawnTimer -= waves.getSpawnSeconds();
-            if (waves.getNumberEnemies() > 0) {
-                addEnemy(new Enemy(PATH, -VELOCITY));
-                waves.minusNumberEnemies();
-            } else {
-                waves.addWaveNumber();
-                waves.start();
-            }
-        }
 
+        if (spawnTimer >= SPAWN_SECONDS) {
+            spawnTimer -= SPAWN_SECONDS;
+            addEnemy(new Enemy(PATH, -VELOCITY));
+        }
         enemies.removeIf(e -> !e.isAlive());
-        
+        for (Enemy enemy : enemies) {
+            checkEnemyHealth(enemy);
+                if (enemy.getPathPointNumber() == 1) {
+                enemy.setVelocity(0, -VELOCITY);
+            } else if (enemy.getPathPointNumber() == 2) {
+                enemy.setVelocity(-VELOCITY, 0);
 
         // Enemy movement
         for (Enemy targetenemy : enemies) {
+
+            Point2D enemyPoint = new Point2D(enemy.getX(), enemy.getY());
 
             if (targetenemy.getPathPointNumber() == 1) {
                 targetenemy.setVelocity(0, -VELOCITY);
@@ -136,9 +137,8 @@ public class MyGame extends Game {
 
             } else if (targetenemy.getPathPointNumber() == 3) {
                 targetenemy.setVelocity(0, -VELOCITY);
-                targetenemy.update(seconds);
             }
-            
+            targetenemy.update(seconds);
          if (targetenemy.getX() <= PATH[targetenemy.getPathPointNumber()][0] && targetenemy.getY() <= PATH[targetenemy.getPathPointNumber()][1]) {
             targetenemy.setPosition(PATH[targetenemy.getPathPointNumber()][0], PATH[targetenemy.getPathPointNumber()][1]);
             if (targetenemy.getPathPointNumber() >= 3) {
@@ -155,6 +155,8 @@ public class MyGame extends Game {
         if (lives == 0) {
             gameOver();
         }
+    }
+    /** Draws everything, back to front. */
 
             if (enemy.getX() <= PATH[enemy.getPathPointNumber()][0]
                     && enemy.getY() <= PATH[enemy.getPathPointNumber()][1]) {
@@ -172,7 +174,7 @@ public class MyGame extends Game {
                 }
 
             }
-        
+        }
 
         // Remove destroyed enemies
         enemies.removeIf(e -> !e.isAlive());
@@ -188,6 +190,7 @@ public class MyGame extends Game {
                     new Tower(towerPicked, mouseX, mouseY)
                 );
                 money = moneyClass.doMoneyThings(towerPicked, money);
+                Point2D tower = new Point2D(mouseX, mouseY);
                 towerPicked = "";
             }
         }
@@ -233,11 +236,8 @@ public class MyGame extends Game {
             gc.fillRect(PATH[i][0] - PATH_OFFSET, PATH[i][1] - PATH_OFFSET, Math.max(PATH[i - 1][0] - PATH[i][0], 50) + PATH_THICKNESS, Math.max(PATH[i - 1][1] - PATH[i][1], 50) + PATH_THICKNESS);
         }
 
+        // TODO: draw your objects, then the score on top.
         drawText(gc, "Lives = " + lives, WIDTH - 160, 0, 32, Color.WHITE);
-
-        for (Enemy enemy : enemies) {
-            enemy.render(gc);
-        }
 
         // Draw placed towers
         for (Tower tower : placedTowers) {
@@ -299,4 +299,3 @@ public class MyGame extends Game {
         if (enemy.getHealth() <= 0) enemy.destroy();
     }
 }
-
