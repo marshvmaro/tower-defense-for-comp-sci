@@ -24,4 +24,17 @@ public class TowerShooter {
             }
         }
     }
+    public boolean singleShoot(Point2D enemyPoint, Point2D tower, String towerPicked, Enemy enemy) {
+        registry = TowerLoader.load();
+        if (distanceTo(enemyPoint, tower) <= registry.getTower(towerPicked).getRange()) {
+            enemy.damage(registry.getTower(towerPicked).getDamage());
+            return true;
+        }
+        return false;
+    }
+
+    public double shotLast(String towerPicked, double time, double timer) {
+        time = timer;
+        return time;
+    }
 }
