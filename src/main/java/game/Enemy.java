@@ -11,12 +11,14 @@ public class Enemy extends GameObject {
 
     int health;
     int pathPointNumber;
+    boolean moneyAwarded = false;
 
     public Enemy(double[][] path, double velocity) {
         super(path[0][0], path[0][1], SIZE, SIZE);
         health = MAX_HEALTH;
         vy = velocity;
         pathPointNumber = 1;
+        moneyAwarded = false;
     }
 
     @Override
@@ -35,6 +37,15 @@ public class Enemy extends GameObject {
     
     public void addPathPointNumber() {
         pathPointNumber++;
+    }
+
+    public  boolean getMoneyAwarded() {
+        return moneyAwarded;
+    }
+
+    public boolean setMoneyAwarded() {
+        moneyAwarded = true;
+        return moneyAwarded;
     }
 
     public int getHealth() {

@@ -1,7 +1,5 @@
 package game;
 
-import game.engine.Game;
-
 public class Waves {
     private int numberEnemies;
     private double spawnSeconds;

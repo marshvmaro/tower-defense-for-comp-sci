@@ -128,15 +128,19 @@ public class MyGame extends Game {
 
             if (targetenemy.getPathPointNumber() == 1) {
                 targetenemy.setVelocity(0, -VELOCITY);
+                checkEnemyHealth(targetenemy);
                 targetenemy.update(seconds);
 
             } else if (targetenemy.getPathPointNumber() == 2) {
                 targetenemy.setVelocity(-VELOCITY, 0);
+                checkEnemyHealth(targetenemy);
                 targetenemy.update(seconds);
 
             } else if (targetenemy.getPathPointNumber() == 3) {
                 targetenemy.setVelocity(0, -VELOCITY);
+                checkEnemyHealth(targetenemy);
                 targetenemy.update(seconds);
+
             }
             
          if (targetenemy.getX() <= PATH[targetenemy.getPathPointNumber()][0] && targetenemy.getY() <= PATH[targetenemy.getPathPointNumber()][1]) {
@@ -151,6 +155,7 @@ public class MyGame extends Game {
         }
 
         enemies.removeIf(e -> !e.isAlive());
+
 
         if (lives == 0) {
             gameOver();
@@ -208,18 +213,8 @@ public class MyGame extends Game {
 
                 );
                 shooter.multiShoot(enemyPoint, towerPoint, towerObject.getType(), enemy, timer);
-                if (enemy.getHealth() <= 0){
-                    enemy.destroy();
-                    money = moneyClass.gainMoney(money);
-                }
             }
         }
-    
-        // Game over
-        if (lives <= 0) {
-            gameOver();
-        }
-        System.out.println(money);
     }
 
     // ----- Render -----
@@ -233,7 +228,7 @@ public class MyGame extends Game {
             gc.fillRect(PATH[i][0] - PATH_OFFSET, PATH[i][1] - PATH_OFFSET, Math.max(PATH[i - 1][0] - PATH[i][0], 50) + PATH_THICKNESS, Math.max(PATH[i - 1][1] - PATH[i][1], 50) + PATH_THICKNESS);
         }
 
-        drawText(gc, "Lives = " + lives, WIDTH - 160, 0, 32, Color.WHITE);
+        drawText(gc, "Lives = " + lives, WIDTH - 180, 0, 32, Color.WHITE);
 
         for (Enemy enemy : enemies) {
             enemy.render(gc);
@@ -263,16 +258,6 @@ public class MyGame extends Game {
         }
         }
 
-        // Draw UI
-        drawText(
-            gc,
-            "Lives: " + lives,
-            0,
-            500,
-            32,
-            TEXT
-        );
-
         drawCenteredText(
             gc,
             "Money: " + money,
@@ -296,7 +281,10 @@ public class MyGame extends Game {
     }
 
     public void checkEnemyHealth(Enemy enemy) {
-        if (enemy.getHealth() <= 0) enemy.destroy();
+        if (enemy.getHealth() <= 0) { 
+        enemy.destroy();
+        money = moneyClass.gainMoney(money);
+        }
     }
 }
 
