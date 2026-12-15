@@ -1,6 +1,6 @@
 # Game Design
 
-Fill in every **(write here)** with a few words or one sentence. Keep this file up to date as your game changes - it is part of your grade, and the autograder checks that it is filled in.
+Fill in every write here with a few words or one sentence. Keep this file up to date as your game changes - it is part of your grade, and the autograder checks that it is filled in.
 
 ## 1. The idea
 
@@ -32,32 +32,32 @@ One new feature per iteration, each on its own branch. Mark "Done?" with the dat
 
 | Iteration | Feature | Branch name | Done? |
 |---|---|---|---|
-| 1 | MVP (section 3) | iter-1-mvp | |
-| 2 | Enemies give coins used to buy towers | iter-2-coins | |
-| 3 | (write here) | (write here) | |
-| 4 | (write here) | (write here) | |
+| 1 | MVP (section 3) | iter-1-mvp | Done |
+| 2 | Enemies show health | iter-2-health | Done |
+| 3 | Waves of enemies so that gameplay gets harder | iter-3-waves | Done |
+| 4 | Different enemies | iter-4-enemyTypes | Not Done |
 
 ## 5. Someday ideas (only if there's time)
 
-- (write here)
+- Different Enemies that look different
 
 ## 6. Classes
 
 | Class | Extends | What it is |
 |---|---|---|
 | MyGame | Game | the whole game: rules, score, game over |
-| Enemy | GameObject | (write here) |
-| Tower | GameObject |  |
-| Castle | GameObject |  |
+| Enemy | GameObject | The enemies that are following the path and have health |
+| Waves | Nothing | Calculates how many enemies to spawn and how fast |
+| Castle | GameObject | The thing the enemies are going toward to attack |
 
 ## 7. Playtest notes
 
 | Date | Tester | What they said | What I changed |
 |---|---|---|---|
-| (write here) | (write here) | (write here) | (write here) |
+| 12/15/26 | David Wetter | I want to see the health of the enemy as a health bar | Added a health bar instead of a number |
 
 ## 8. Sources and credits
 
-(write here)
+None
 
 *Write "None", or name each source (a classmate, a website, a tutorial), what you used it for, and where it is in your code. Using sources is fine - not saying so is not. AI-generated code is not allowed: it receives a zero (0) for the whole project.*

@@ -23,7 +23,6 @@ public class Enemy extends GameObject {
     public void render(GraphicsContext gc) {
         gc.setFill(Color.BLACK);
         gc.fillRect(x, y, SIZE, SIZE);
-        gc.fillText("" + health, x + 10, y - 15, 50);
         gc.setFill(Color.RED);
         gc.fillRect(x, y - 15, SIZE, 10);
         gc.setFill(Color.GREEN);
