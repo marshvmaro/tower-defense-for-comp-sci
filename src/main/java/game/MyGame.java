@@ -122,12 +122,6 @@ public class MyGame extends Game {
 
         enemies.removeIf(e -> !e.isAlive());
         
-        for (Enemy enemy : enemies) {
-            checkEnemyHealth(enemy);
-                if (enemy.getPathPointNumber() == 1) {
-                enemy.setVelocity(0, -VELOCITY);
-            } else if (enemy.getPathPointNumber() == 2) {
-                enemy.setVelocity(-VELOCITY, 0);
 
         // Enemy movement
         for (Enemy targetenemy : enemies) {
@@ -161,8 +155,6 @@ public class MyGame extends Game {
         if (lives == 0) {
             gameOver();
         }
-    }
-    /** Draws everything, back to front. */
 
             if (enemy.getX() <= PATH[enemy.getPathPointNumber()][0]
                     && enemy.getY() <= PATH[enemy.getPathPointNumber()][1]) {
@@ -180,7 +172,7 @@ public class MyGame extends Game {
                 }
 
             }
-        }
+        
 
         // Remove destroyed enemies
         enemies.removeIf(e -> !e.isAlive());
@@ -307,3 +299,4 @@ public class MyGame extends Game {
         if (enemy.getHealth() <= 0) enemy.destroy();
     }
 }
+
