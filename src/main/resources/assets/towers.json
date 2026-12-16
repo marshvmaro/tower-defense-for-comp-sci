@@ -6,7 +6,7 @@
             "range": 150,
             "cost": 250,
             "level_req": 1,
-            "cooldown": 1
+            "cooldown": 50
         },
         "cannon": {
             "image": "cannon.png",
@@ -14,7 +14,7 @@
             "range": 150,
             "cost": 250,
             "level_req": 5,
-            "cooldown": 1.5
+            "cooldown": 100
         }
     }
 }

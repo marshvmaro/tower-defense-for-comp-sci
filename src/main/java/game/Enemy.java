@@ -57,7 +57,7 @@ public class Enemy extends GameObject {
     }
 
     private double calcHealthBar() {
-        double calcHealth = health/MAX_HEALTH * SIZE;
+        double calcHealth = (double) health/MAX_HEALTH * SIZE;
         return calcHealth;
     }
 }

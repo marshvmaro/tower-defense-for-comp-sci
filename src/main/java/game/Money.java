@@ -9,7 +9,7 @@ public class Money {
     }
     public int gainMoney(int money){
         registry = TowerLoader.load();
-        money = money + 1;
+        money += 25;
         return money;
     }
 }

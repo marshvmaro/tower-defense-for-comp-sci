@@ -38,6 +38,10 @@ public class Waves {
         return numberEnemies;
     }
 
+    public void setWaveNumber(int number) {
+        waveNumber = number;
+    }
+
     public double getSpawnSeconds() {
         return spawnSeconds;
     }
